@@ -1,0 +1,15 @@
+name: fix
+on: [push, workflow_dispatch]
+permissions: {contents: write}
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          grep -rlI --exclude-dir=.git --exclude-dir=.github -E '/(assets|images)/|/(favicon|icons)[.]svg' . | while read f; do sed -i -e 's|/church-canada/assets/|/assets/|g' -e 's|/church-canada/images/|/images/|g' -e 's|/assets/|/church-canada/assets/|g' -e 's|/images/|/church-canada/images/|g' -e 's|/favicon.svg|/church-canada/favicon.svg|g' -e 's|/icons.svg|/church-canada/icons.svg|g' "$f"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Fix asset paths for GitHub Pages"
+          git push
